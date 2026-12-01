@@ -1,7 +1,7 @@
 // Entry for u-azazex-defend-your-weirdest-food-combo-in-one-line-410dd870:
 // writes one original defense of a weird food combo to /output/entry.txt.
 // Deterministic, no network, no randomness.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { strict as assert } from "node:assert";
 
@@ -22,4 +22,11 @@ assert.ok(line.trim().length > 0, "entry.txt gate requires non-whitespace text")
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), content, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, content, "utf8");
+
+// Read the file back and verify it holds exactly the entry content: a
+// silent short write or a stray character would otherwise go unnoticed.
+const written = readFileSync(outPath, "utf8");
+assert.equal(written, content, "entry.txt does not round-trip the entry content");
+console.error(`wrote ${content.length}-character entry to ${outPath}`);
